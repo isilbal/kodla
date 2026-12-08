@@ -9,8 +9,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Baloo 2 yazı tipi uygulamanın içinde: internet olmadan da aynı görünür */
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(fonts/baloo-2-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(fonts/baloo-2-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(fonts/baloo-2-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(fonts/baloo-2-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
 <style>
 /* VOICE: neşeli, sakin, yazısız; çocuk tek bakışta ne yapacağını anlar
    IDEA: sınıf halısında robot oyunu — kartlar bir trene dizilir, robot halıda yürür
@@ -161,6 +168,32 @@ svg{display:block}
 <div class="toast" id="toast" hidden></div>
 
 <style>
+.pick>div{width:min(520px,100%)}
+.devs{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px;min-height:80px}
+.dev{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 16px;border-radius:18px;background:var(--bg);border:3px solid var(--line);text-align:left}
+.dev.mb{border-color:#2b6ef2;background:light-dark(#e8f0ff,#1c2747)}
+.dev svg{width:44px;height:44px;flex:none;border-radius:12px;background:#9a91ad;padding:6px}
+.dev.mb svg{background:#2b6ef2}
+.dev b{display:block;font-size:18px;line-height:1.15}
+.dev small{color:var(--soft);font-size:14px}
+.dev .sig{margin-left:auto;display:flex;align-items:flex-end;gap:3px;height:26px}
+.dev .sig i{width:6px;border-radius:2px;background:#c9c1d8}
+.dev .sig i.on{background:var(--go)}
+.scan{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:15px}
+.scan .dot{animation:blink 1s infinite;background:#2b6ef2}
+</style>
+<div class="sheet pick" id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pkT">
+<div>
+  <button class="close" id="pkClose" aria-label="Vazgeç">×</button>
+  <h2 id="pkT">Robotu seç</h2>
+  <div class="scan" id="pkScan"><span class="dot"></span><span id="pkTxt">Yakındaki robotlar aranıyor…</span></div>
+  <div class="devs" id="devs"></div>
+  <div class="note" id="pkHelp" hidden>Hiç robot bulunamadı. Codey açık mı? Tabletin Bluetooth'u açık mı? Telefondaki Makeblock veya mBlock uygulaması robota bağlıysa kapatın. Android 11 ve öncesinde Konum da açık olmalı.</div>
+  <div class="btns"><button class="btn" id="pkAgain">Yeniden ara</button><button class="btn alt" id="pkAll">Tüm cihazları göster</button><button class="btn alt" id="pkLoc" hidden>Konum ayarlarını aç</button></div>
+</div>
+</div>
+
+<style>
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(20,16,32,.55);display:grid;place-items:center;padding:12px}
 .sheet>div{background:var(--panel);border-radius:24px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:22px 22px 26px;user-select:text;-webkit-user-select:text}
 .sheet h2{font-size:30px;line-height:1.05;margin:0 0 4px}
@@ -190,17 +223,15 @@ svg{display:block}
   <h3>Robotun hareketi</h3>
   <div class="row"><label for="sSpeed">İleri / geri hız</label><input type="range" id="sSpeed" min="20" max="100" step="5"><output id="oSpeed"></output></div>
   <div class="row"><label for="sStep">Bir adımın süresi (saniye)</label><input type="range" id="sStep" min="0.4" max="2.5" step="0.1"><output id="oStep"></output></div>
-  <div class="row"><label for="sTurnMode">Dönüş biçimi</label><select id="sTurnMode"><option value="deg">90 derece (jiroskopla)</option><option value="time">Süreyle</option></select></div>
   <div class="row"><label for="sTurnSpeed">Dönüş hızı</label><input type="range" id="sTurnSpeed" min="20" max="100" step="5"><output id="oTurnSpeed"></output></div>
-  <div class="row"><label for="sTurnTime">Süreyle dönüşte süre (saniye)</label><input type="range" id="sTurnTime" min="0.2" max="2" step="0.05"><output id="oTurnTime"></output></div>
+  <div class="row"><label for="sTurnTime">Bir dönüşün süresi (saniye): dört dönüş tam bir tur etmeli</label><input type="range" id="sTurnTime" min="0.2" max="2" step="0.05"><output id="oTurnTime"></output></div>
   <div class="row"><label for="sFlip">Robotun yüzü ters görünüyorsa çevir</label><input type="checkbox" id="sFlip"></div>
   <div class="row"><label for="sSnd">Ekrandaki sesler</label><input type="checkbox" id="sSnd"></div>
 
   <h3>Bağlantı</h3>
   <div class="row"><label for="sAll">Bluetooth listesinde bütün cihazları göster (robot listede çıkmıyorsa)</label><input type="checkbox" id="sAll"></div>
-  <div class="row"><label for="sResp">Her komuttan sonra robotun cevabını bekle</label><input type="checkbox" id="sResp"></div>
-  <div class="row" style="border:0"><label for="cmd">Robota tek komut gönder (deneme)</label></div>
-  <div class="btns" style="margin-top:0"><input type="text" id="cmd" style="flex:1 1 260px" value='codey.speaker.play_melody("hello")' spellcheck="false" autocapitalize="off"><button class="btn" id="cmdBtn">Gönder</button><button class="btn alt" id="testBtn">Bağlantı testi</button></div>
+  <div class="btns"><button class="btn" id="testBtn">Bağlantı testi</button><button class="btn alt" id="turnBtn">Dönüşü dene (4 kez sağa)</button><button class="btn alt" id="offBtn">Robotu normal moda döndür</button></div>
+  <p style="color:var(--soft);font-size:15px">Robot dört dönüşte tam bir tur atmıyorsa yukarıdaki dönüş süresini değiştirip yeniden deneyin. Az dönüyorsa süreyi artırın, fazla dönüyorsa azaltın. Ders bitince “normal moda döndür” düğmesiyle Codey'yi eski haline (mBlock'tan yüklenen programa) geri alabilirsiniz.</p>
   <h3>Kayıt</h3>
   <pre id="log" aria-live="polite"></pre>
   <div class="btns"><button class="btn alt" id="logCopy">Kaydı kopyala</button><button class="btn alt" id="logClr">Temizle</button></div>
@@ -212,7 +243,8 @@ svg{display:block}
 
   <h3>Kurulum özeti</h3>
   <div class="note">
-  <p><b>Android tablet/telefon:</b> Chrome ile uygulamanın adresini açın. Bluetooth ve Konum açık olsun. Bluetooth düğmesine basıp listeden Codey'yi seçin. Chrome menüsünden “Ana ekrana ekle” ile uygulama gibi kurun.</p>
+  <p><b>Android uygulaması (APK):</b> Bluetooth düğmesine basın, açılan listede mavi çerçeveli robotu seçin. Birden fazla robot varsa sinyal çubuğu en dolu olan en yakındakidir.</p>
+  <p><b>Android tablet/telefon (tarayıcı):</b> Chrome ile uygulamanın adresini açın. Bluetooth ve Konum açık olsun. Bluetooth düğmesine basıp listeden Codey'yi seçin. Chrome menüsünden “Ana ekrana ekle” ile uygulama gibi kurun.</p>
   <p><b>Bilgisayar:</b> Chrome veya Edge kullanın. USB kablosunu takın, mBlock'u kapatın (portu meşgul eder), USB düğmesine basıp portu seçin. Bilgisayarda Bluetooth 4.0 varsa Bluetooth düğmesi de çalışır.</p>
   <p><b>Önemli:</b> Bağlantı yalnızca https:// ile açılan adreste çalışır (ör. GitHub Pages). Önizleme penceresinde robot bağlantısı kapalıdır; sanal halı çalışır.</p>
   </div>
@@ -223,7 +255,7 @@ svg{display:block}
 {
 /* ---------- ayarlar ve kalıcı durum ---------- */
 const KEY='kodla-codey-v1';
-const DEF={speed:50,step:1,turnMode:'deg',turnSpeed:40,turnTime:0.6,flip:false,snd:true,all:false,resp:true};
+const DEF={speed:50,step:1,turnSpeed:40,turnTime:0.8,flip:false,snd:true,all:false};
 let S={...DEF},prog=[],star={x:2,y:1};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S={...DEF,...(d.S||{})};prog=Array.isArray(d.prog)?d.prog:[];if(d.star)star=d.star;}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,prog,star}))}catch(e){}};
@@ -267,27 +299,27 @@ const ICON={
 const svg=(k,vb='0 0 64 64')=>`<svg viewBox="${vb}" aria-hidden="true">${ICON[k]}</svg>`;
 
 /* ---------- kartlar: robot komutu, süre, sanal etki ---------- */
-const turnPy=(d)=>S.turnMode==='deg'?`rocky.turn_${d}_by_degree(90, ${S.turnSpeed})`:`rocky.turn_${d}(${S.turnSpeed}, ${S.turnTime})`;
-const turnMs=()=>S.turnMode==='deg'?Math.round(1400*40/S.turnSpeed)+300:Math.round(S.turnTime*1000)+150;
+const turnPy=(d)=>`rocky.turn_${d}_by_degree(90, ${S.turnSpeed})`;
+const turnMs=()=>Math.round(S.turnTime*1000)+150;
 const C={
- fwd:{cat:'move',name:'İleri',py:()=>`rocky.forward(${S.speed}, ${S.step})`,ms:()=>S.step*1000+150,sim:{mv:1}},
- back:{cat:'move',name:'Geri',py:()=>`rocky.backward(${S.speed}, ${S.step})`,ms:()=>S.step*1000+150,sim:{mv:-1}},
- left:{cat:'move',name:'Sola dön',py:()=>turnPy('left'),ms:turnMs,sim:{tr:-1}},
- right:{cat:'move',name:'Sağa dön',py:()=>turnPy('right'),ms:turnMs,sim:{tr:1}},
- spin:{cat:'move',name:'Fırıl fırıl dön',py:()=>`rocky.turn_right_by_degree(360, ${Math.max(S.turnSpeed,50)})`,ms:()=>3200,sim:{tr:4}},
+ fwd:{cat:'move',name:'İleri',py:()=>`rocky.forward(${S.speed}, ${S.step})`,ms:()=>S.step*1000+150,sim:{mv:1},live:()=>drive(CMD.fwd(S.speed),S.step*1000)},
+ back:{cat:'move',name:'Geri',py:()=>`rocky.backward(${S.speed}, ${S.step})`,ms:()=>S.step*1000+150,sim:{mv:-1},live:()=>drive(CMD.back(S.speed),S.step*1000)},
+ left:{cat:'move',name:'Sola dön',py:()=>turnPy('left'),ms:turnMs,sim:{tr:-1},live:()=>drive(CMD.left(S.turnSpeed),S.turnTime*1000)},
+ right:{cat:'move',name:'Sağa dön',py:()=>turnPy('right'),ms:turnMs,sim:{tr:1},live:()=>drive(CMD.right(S.turnSpeed),S.turnTime*1000)},
+ spin:{cat:'move',name:'Fırıl fırıl dön',py:()=>`rocky.turn_right_by_degree(360, ${S.turnSpeed})`,ms:()=>Math.round(S.turnTime*4000)+200,sim:{tr:4},live:()=>drive(CMD.right(S.turnSpeed),S.turnTime*4000)},
  smile:{cat:'face',name:'Gülen yüz',face:'smile'},sad:{cat:'face',name:'Üzgün yüz',face:'sad'},wow:{cat:'face',name:'Şaşkın yüz',face:'wow'},heart:{cat:'face',name:'Kalp',face:'heart'},
- blank:{cat:'face',name:'Ekranı kapat',py:()=>'codey.display.clear()',ms:()=>300,sim:{face:'blank'}},
+ blank:{cat:'face',name:'Ekranı kapat',py:()=>'codey.display.clear()',ms:()=>300,sim:{face:'blank'},live:()=>send(CMD.clear())},
  red:{cat:'light',name:'Kırmızı ışık',rgb:[255,0,0]},green:{cat:'light',name:'Yeşil ışık',rgb:[0,255,0]},blue:{cat:'light',name:'Mavi ışık',rgb:[0,0,255]},yellow:{cat:'light',name:'Sarı ışık',rgb:[255,200,0]},
- off:{cat:'light',name:'Işığı söndür',py:()=>'codey.led.off()',ms:()=>300,sim:{led:null}},
- hello:{cat:'sound',name:'Merhaba sesi',mel:'hello'},meow:{cat:'sound',name:'Kedi sesi',mel:'meow'},laugh:{cat:'sound',name:'Gülme sesi',mel:'laugh'},tada:{cat:'sound',name:'Yaşasın sesi',mel:'level-up'},
+ off:{cat:'light',name:'Işığı söndür',py:()=>'codey.led.off()',ms:()=>300,sim:{led:null},live:()=>send(CMD.rgb(0,0,0))},
+ hello:{cat:'sound',name:'Merhaba sesi',mel:'hello'},meow:{cat:'sound',name:'Kedi sesi',mel:'meow'},laugh:{cat:'sound',name:'Gülme sesi',mel:'laugh'},tada:{cat:'sound',name:'Yaşasın sesi',mel:'yeah'},
  do:{cat:'sound',name:'Do notası',note:'C4',hz:262},re:{cat:'sound',name:'Re notası',note:'D4',hz:294},mi:{cat:'sound',name:'Mi notası',note:'E4',hz:330},
  wait:{cat:'misc',name:'Bekle',py:null,ms:()=>1000,sim:{}}
 };
 for(const k in C){const c=C[k];
- if(c.face){c.py=()=>`codey.display.show_image("${faceHex(FACES[c.face])}", 0, 0)`;c.ms=()=>500;c.sim={face:c.face}}
- if(c.rgb){c.py=()=>`codey.led.show(${c.rgb.join(', ')})`;c.ms=()=>400;c.sim={led:c.rgb}}
- if(c.mel){c.py=()=>`codey.speaker.play_melody_until_done("${c.mel}")`;c.ms=()=>1400;c.sim={snd:k}}
- if(c.note){c.py=()=>`codey.speaker.play_note("${c.note}", 0.5)`;c.ms=()=>650;c.sim={snd:k}}
+ if(c.face){c.py=()=>`codey.display.show_image("${faceHex(FACES[c.face])}", 0, 0)`;c.ms=()=>500;c.sim={face:c.face};c.live=()=>send(CMD.matrix(faceHex(FACES[c.face])))}
+ if(c.rgb){c.py=()=>`codey.led.show(${c.rgb.join(', ')})`;c.ms=()=>400;c.sim={led:c.rgb};c.live=()=>send(CMD.rgb(...c.rgb))}
+ if(c.mel){c.py=()=>`codey.speaker.play_melody_until_done("${c.mel}")`;c.ms=()=>1400;c.sim={snd:k};c.live=()=>send(CMD.sound(c.mel))}
+ if(c.note){c.py=()=>`codey.speaker.play_note("${c.note}", 0.5)`;c.ms=()=>650;c.sim={snd:k};c.live=()=>send(CMD.note(c.hz,500))}
 }
 const CATS=[{id:'move',tr:'Hareket',col:'var(--move)',ico:'fwd'},{id:'face',tr:'Yüzler',col:'var(--face)',ico:'smile'},{id:'light',tr:'Işıklar',col:'var(--light)',ico:'red'},{id:'sound',tr:'Sesler',col:'var(--sound)',ico:'do'},{id:'misc',tr:'Bekle',col:'var(--misc)',ico:'wait'}];
 const colOf=k=>CATS.find(c=>c.id===C[k].cat).col;
@@ -400,30 +432,110 @@ const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' ');
 let toastT=0;function toast(t,ms=5000){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},ms)}
 function chip(state,txt){const c=$('chip');c.className='chip '+state;$('chipTxt').textContent=txt}
 
-/* ---------- Makeblock F3/F4 çerçeveleri (mBlock canlı mod) ----------
-   F3 | (F3+lenL+lenH)&FF | lenL lenH | 28 mod idxL idxH sLenL sLenH <python> | toplam&FF | F4 */
+/* ---------- Codey canlı mod protokolü ----------
+   Kaynak: Makeblock'un mBlock için yazdığı "meoser" paketi ve içindeki Neuron motoru.
+   1) Canlı moda geçiş (meos çerçevesi): F3 F6 03 00 0D 00 01 0E F4
+   2) Komutlar Neuron paketi: F0 | no | tür | alttür | komut | veri | toplam&7F | F7
+      Codey: tür 67 alttür 01   Rocky: tür 63 alttür 10   no=FF: o türdeki bütün modüller */
 const ONLINE=Uint8Array.of(0xF3,0xF6,0x03,0x00,0x0D,0x00,0x01,0x0E,0xF4);
-function frame(src,mode,idx){const s=new TextEncoder().encode(src);const body=[0x28,mode,idx&255,(idx>>8)&255,s.length&255,(s.length>>8)&255,...s];
- const n=body.length,ck=body.reduce((a,b)=>a+b,0)&255;return Uint8Array.of(0xF3,(0xF3+(n&255)+(n>>8))&255,n&255,(n>>8)&255,...body,ck,0xF4)}
-let idxN=1;const pend=new Map();let rx=[],inF=false,fLen=0,txt='',answered=false;
-function feed(u8){for(const b of u8){rx.push(b);
+const OFFLINE=Uint8Array.of(0xF3,0xF6,0x03,0x00,0x0D,0x00,0x00,0x0D,0xF4);
+const ARANGE=Uint8Array.of(0xF0,0xFF,0x10,0x00,0x0F,0xF7);
+let modeRes=null;const waitMode=ms=>new Promise(r=>{const t=setTimeout(()=>{modeRes=null;r(false)},ms);modeRes=()=>{clearTimeout(t);modeRes=null;r(true)}});
+const NEU={codey:[0x67,0x01],rocky:[0x63,0x10]};const noOf={codey:0xFF,rocky:0xFF};
+const safe8=v=>{v=Math.max(0,Math.min(255,Math.round(v)));return v===0xF0||v===0xF7?v-1:v};
+function to7(bytes){const out=[],mask=[0x80,0xc0,0xe0,0xf0,0xf8,0xfc,0xfe];let c=0,t=0;for(const x of bytes){out.push(((x<<c)|t)&0x7f);t=(mask[c]&x)>>(7-c);c++;if(c===7){out.push(t);t=0;c=0}}if(c)out.push(t);return out}
+const P={BYTE:v=>[safe8(v)],byte:v=>to7([v&255]),long:v=>to7([...new Uint8Array(new Int32Array([v]).buffer)]),float:v=>to7([...new Uint8Array(new Float32Array([v]).buffer)]),
+ str:s=>{const a=[...s].map(ch=>ch.charCodeAt(0)&0x7f);return[0x01,a.length&0x7f,(a.length>>7)&0x7f,...a]}};
+function npkt(dev,cmd,data=[]){const p=[noOf[dev],...NEU[dev],cmd,...data];const ck=p.reduce((a,b)=>a+b,0)&0x7f;return Uint8Array.of(0xF0,...p,ck,0xF7)}
+const CMD={stop:()=>npkt('rocky',0x0C),fwd:v=>npkt('rocky',0x0D,P.BYTE(v)),back:v=>npkt('rocky',0x0E,P.BYTE(v)),right:v=>npkt('rocky',0x0F,P.BYTE(v)),left:v=>npkt('rocky',0x10,P.BYTE(v)),
+ rgb:(r,g,b)=>npkt('codey',0x41,[...P.BYTE(r),...P.BYTE(g),...P.BYTE(b)]),matrix:hexs=>{const d=[];for(let i=0;i<32;i+=2)d.push(...P.byte(parseInt(hexs.slice(i,i+2),16)));return npkt('codey',0x42,d)},
+ clear:()=>npkt('codey',0x44),stopSnd:()=>npkt('codey',0x46),sound:n=>npkt('codey',0x47,P.str(n+'.wav')),note:(hz,ms)=>npkt('codey',0x48,[...P.long(hz),...P.long(ms)]),volume:v=>npkt('codey',0x49,P.float(v))};
+let rx=[],inF=false,fLen=0,txt='',answered=false,nIn=false,nb=[],nLog=0;
+function feed(u8){for(const b of u8){
+ if(nIn){if(b===0xF7){gotNeuron(nb);nIn=false;nb=[]}else if(b===0xF0)nb=[];else nb.push(b);continue}
+ if(!inF&&b===0xF0){rx.forEach(text);rx=[];nIn=true;nb=[];continue}
+ rx.push(b);
  if(inF){if(rx.length>=fLen+6){gotFrame(rx);rx=[];inF=false}continue}
  while(rx.length>4)text(rx.shift());
  if(rx.length===4&&rx[0]===0xF3&&((0xF3+rx[2]+rx[3])&255)===rx[1]){fLen=rx[2]|(rx[3]<<8);inF=fLen<8192;if(!inF){rx.forEach(text);rx=[]}}}}
 function text(b){if(b===10||b===13){if(txt.trim())log('robot> '+txt.trim());txt=''}else if(b>=32&&b<127)txt+=String.fromCharCode(b)}
-function gotFrame(f){
- if(!answered){answered=true;chip('ok','Robot hazır');}
- const type=f[4];
- if(type===0x28&&f.length>9){const idx=f[6]|(f[7]<<8);let data='';try{data=new TextDecoder().decode(Uint8Array.from(f.slice(8,f.length-2)))}catch(e){}
-  log(`← cevap #${idx} ${data.replace(/[^\x20-\x7e]/g,'').slice(0,120)}`);const p=pend.get(idx);if(p){pend.delete(idx);p()}}
- else log('← '+hex(f.slice(0,24))+(f.length>24?' …':''));
+function heard(){if(!answered){answered=true;if(link)chip('ok',link.kind==='bt'?'Bluetooth hazır':'USB hazır')}}
+function gotFrame(f){heard();log('← '+hex(f.slice(0,24))+(f.length>24?' …':''));if(f[4]===0x0D&&modeRes)modeRes()}
+function gotNeuron(p){
+ if(p.length<2)return;const ck=p.pop();if((p.reduce((a,b)=>a+b,0)&0x7f)!==ck){log('← bozuk paket atlandı');return}
+ heard();
+ if(p[1]===0x10&&p.length>=4){const t=p[2],st=p[3];
+  if(t===0x67&&st===0x01&&noOf.codey!==p[0]){noOf.codey=p[0];log('← Codey bulundu, modül no '+p[0])}
+  if(t===0x63&&st===0x10&&noOf.rocky!==p[0]){noOf.rocky=p[0];log('← Rocky bulundu, modül no '+p[0])}
+  return}
+ if(nLog++<12)log('← F0 '+hex(p)+' F7');
 }
-function waitIdx(idx,ms){return new Promise(res=>{const t=setTimeout(()=>{if(pend.has(idx)){pend.delete(idx);log(`… #${idx} için cevap gelmedi, devam`)}res()},ms);pend.set(idx,()=>{clearTimeout(t);res()})})}
 
 /* ---------- bağlantı katmanı ---------- */
 let link=null;
 const SVC=0xffe1,NOTI=0xffe2,WRT=0xffe3;
+/* ---------- Android uygulaması (APK): yerel Bluetooth ---------- */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const loadJs=src=>new Promise((res,rej)=>{if(window.KodlaBle)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src+' yüklenemedi'));document.head.appendChild(s)});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pickRes=null,pickAll=false;const found=new Map();
+const isMB=n=>/makeblock|codey/i.test(n||'');
+function drawDevs(){
+ const list=[...found.values()].filter(d=>pickAll||d.name).sort((a,b)=>(isMB(b.name)-isMB(a.name))||(b.rssi-a.rssi));
+ const bars=r=>{const n=r>-60?4:r>-70?3:r>-80?2:1;return [1,2,3,4].map(i=>`<i class="${i<=n?'on':''}" style="height:${i*6}px"></i>`).join('')};
+ $('devs').innerHTML=list.map(d=>`<button class="dev${isMB(d.name)?' mb':''}" data-id="${esc(d.id)}">${svg(isMB(d.name)?'fwd':'blank')}<span><b>${esc(d.name||'Adsız cihaz')}</b><small>${isMB(d.name)?'Makeblock robotu':esc(d.id)}</small></span><span class="sig" aria-label="sinyal">${bars(d.rssi)}</span></button>`).join('');
+}
+let scanT=0;
+async function startScan(){
+ const {BleClient}=window.KodlaBle;found.clear();drawDevs();$('pkHelp').hidden=true;$('pkLoc').hidden=true;$('pkScan').hidden=false;$('pkTxt').textContent='Yakındaki robotlar aranıyor…';
+ try{await BleClient.stopLEScan()}catch(e){}
+ await BleClient.requestLEScan({},r=>{const id=r.device.deviceId,name=r.localName||r.device.name||'';const old=found.get(id);found.set(id,{id,name:name||old?.name||'',rssi:r.rssi??-90});drawDevs()});
+ clearTimeout(scanT);
+ scanT=setTimeout(async()=>{try{await BleClient.stopLEScan()}catch(e){}$('pkScan').hidden=true;if(![...found.values()].some(d=>d.name)){$('pkHelp').hidden=false;try{if(!(await BleClient.isLocationEnabled()))$('pkLoc').hidden=false}catch(e){}}},12000);
+}
+function pickDevice(){return new Promise(async res=>{pickRes=res;pickAll=S.all;$('pick').hidden=false;try{await startScan()}catch(e){log('tarama hatası: '+(e.message||e));endPick(null,e)}})}
+async function endPick(v,err){clearTimeout(scanT);try{await window.KodlaBle.BleClient.stopLEScan()}catch(e){}$('pick').hidden=true;const r=pickRes;pickRes=null;if(r){if(err)r({err});else r(v)}}
+$('devs').addEventListener('click',e=>{const b=e.target.closest('.dev');if(!b)return;const d=found.get(b.dataset.id);endPick(d)});
+$('pkClose').onclick=()=>endPick(null);
+$('pkAgain').onclick=()=>startScan().catch(e=>log('tarama hatası: '+e.message));
+$('pkAll').onclick=()=>{pickAll=!pickAll;$('pkAll').textContent=pickAll?'Yalnız adı olanlar':'Tüm cihazları göster';drawDevs()};
+$('pkLoc').onclick=()=>{try{window.KodlaBle.BleClient.openLocationSettings()}catch(e){}};
+async function connectNative(){
+ if(link)await link.close();
+ chip('wait','Hazırlanıyor…');
+ try{
+  await loadJs('ble.js');
+  const {BleClient,numberToUUID}=window.KodlaBle;
+  await BleClient.initialize({androidNeverForLocation:true});
+  if(!(await BleClient.isEnabled())){try{await BleClient.requestEnable()}catch(e){}
+   if(!(await BleClient.isEnabled())){chip('bad','Bluetooth kapalı');toast('Tabletin Bluetooth\'u kapalı. Açıp yeniden deneyin.',6000);return}}
+  chip('wait','Aranıyor…');
+  const dev=await pickDevice();
+  if(!dev){chip('','Robot yok');return}
+  if(dev.err)throw dev.err;
+  log('Bluetooth cihazı: '+(dev.name||dev.id));chip('wait','Bağlanıyor…');
+  const id=dev.id;
+  await BleClient.connect(id,()=>{if(link&&link.kind==='bt')gone()},{timeout:15000});
+  const want={s:numberToUUID(SVC),w:numberToUUID(WRT),n:numberToUUID(NOTI)};
+  const svcs=await BleClient.getServices(id);let W=null,Nn=null;
+  const mb=svcs.find(s=>s.uuid.toLowerCase()===want.s);
+  if(mb){const w=mb.characteristics.find(c=>c.uuid.toLowerCase()===want.w),n=mb.characteristics.find(c=>c.uuid.toLowerCase()===want.n);if(w)W={s:mb.uuid,c:w.uuid,p:w.properties};if(n)Nn={s:mb.uuid,c:n.uuid}}
+  if(!W||!Nn){log('FFE1 servisi yok, diğer servisler taranıyor');for(const s of svcs)for(const c of s.characteristics){const p=c.properties;if(!W&&(p.write||p.writeWithoutResponse))W={s:s.uuid,c:c.uuid,p};if(!Nn&&(p.notify||p.indicate))Nn={s:s.uuid,c:c.uuid}}}
+  if(!W)throw new Error('Yazılabilir özellik bulunamadı');
+  if(Nn)await BleClient.startNotifications(id,Nn.s,Nn.c,dv=>feed(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)));
+  let q=Promise.resolve();
+  link={kind:'bt',name:dev.name||'Codey',
+   write:u8=>q=q.then(async()=>{for(let i=0;i<u8.length;i+=20){const ch=u8.slice(i,i+20);const dv=new DataView(ch.buffer);if(W.p.writeWithoutResponse)await BleClient.writeWithoutResponse(id,W.s,W.c,dv);else await BleClient.write(id,W.s,W.c,dv)}}).catch(e=>log('yazma hatası: '+(e.message||e))),
+   close:async()=>{try{await BleClient.disconnect(id)}catch(e){}}};
+  await hello();
+ }catch(e){
+  const m=String(e&&e.message||e);log('bağlantı hatası: '+m);link=null;answered=false;
+  if(/permission|izin|denied/i.test(m)){chip('bad','İzin yok');toast('Bluetooth izni verilmedi. Tablet Ayarlar › Uygulamalar › Kodla Codey › İzinler › Yakındaki cihazlar bölümünden izin verin.',9000)}
+  else chip('bad','Bağlanamadı');
+ }
+}
 async function connectBT(){
+ if(NATIVE)return connectNative();
  if(!navigator.bluetooth){toast('Bu tarayıcıda Bluetooth yok. Android ya da bilgisayarda Chrome veya Edge kullanın; adres https:// ile açılmalı.',7000);return}
  if(link)await link.close();
  chip('wait','Aranıyor…');
@@ -454,7 +566,7 @@ async function connectUSB(){
   const wr=port.writable.getWriter();let rd=null,alive=true;
   (async()=>{while(alive&&port.readable){rd=port.readable.getReader();try{for(;;){const {value,done}=await rd.read();if(done)break;if(value)feed(value)}}catch(e){if(alive)log('okuma: '+e.message)}finally{try{rd.releaseLock()}catch(e){}}if(alive){alive=false;gone()}}})();
   let q=Promise.resolve();
-  link={kind:'usb',name:'USB',write:u8=>q=q.then(()=>wr.write(u8)).catch(e=>log('yazma hatası: '+e.message)),
+  link={kind:'usb',name:'USB',write:u8=>q=q.then(()=>wr.write(u8)).catch(e=>{log('yazma hatası: '+e.message);if(link&&link.kind==='usb'&&/closed|released|lost/i.test(e.message))gone()}),
    close:async()=>{alive=false;try{await rd?.cancel()}catch(e){}try{wr.releaseLock()}catch(e){}try{await port.close()}catch(e){}}};
   log('USB portu açıldı (115200)');
   await hello();
@@ -466,45 +578,44 @@ function fail(e){link=null;answered=false;
  if(e&&(e.name==='SecurityError'||/permission|policy|allowed|disallowed/i.test(m))){chip('bad','İzin yok');toast('Bu pencere robot bağlantısına izin vermiyor. Uygulamayı kendi https adresinden açın (Ayarlar › Kurulum özeti).',8000);return}
  if(/busy|already open|Failed to open/i.test(m))toast('Port meşgul: mBlock açıksa kapatıp yeniden deneyin.',7000);
  chip('bad','Bağlanamadı')}
-function gone(){link=null;answered=false;chip('bad','Bağlantı koptu');log('bağlantı kapandı');setConnUI()}
+function gone(){link=null;answered=false;clearInterval(hb);chip('bad','Bağlantı koptu');log('bağlantı kapandı');setConnUI()}
 function setConnUI(){$('btBtn').classList.toggle('on',!!link&&link.kind==='bt');$('usbBtn').classList.toggle('on',!!link&&link.kind==='usb')}
-async function exec(src,ms=300,wait=S.resp){
- if(!link)return;const idx=idxN++;if(idxN>0xfff0)idxN=1;
- log('→ #'+idx+' '+src);
- const p=wait?waitIdx(idx,ms+3500):null;
- await link.write(frame(src,wait?1:0,idx));
- await Promise.all([p,sleep(ms)]);
-}
+async function send(u8,note){if(!link)return;log('→ '+(note?note+'  ':'')+hex(u8));await link.write(u8)}
+let driveT=0;
+async function drive(go,ms){if(!link)return;await send(go);clearTimeout(driveT);await sleep(ms);if(link)await send(CMD.stop(),'dur')}
+let hb=0;
 async function hello(){
- answered=false;setConnUI();chip('wait','Robot uyanıyor…');
- await link.write(ONLINE);log('→ canlı mod: '+hex(ONLINE));
- await sleep(700);
- await exec('import codey, rocky, time',200,true);
- if(!answered){chip('wait','Bağlı, cevap yok');log('Robot henüz cevap vermedi. Kartlar yine de gönderilecek; Ayarlar › Bağlantı testi ile deneyin.')}
- await exec(`codey.display.show_image("${faceHex(FACES.smile)}", 0, 0)`,200);
- await exec('codey.speaker.play_melody("hello")',200,false);
- if(answered)chip('ok',link.kind==='bt'?'Bluetooth hazır':'USB hazır');
+ answered=false;nLog=0;noOf.codey=0xFF;noOf.rocky=0xFF;setConnUI();chip('wait','Robot uyanıyor…');
+ const m=waitMode(5000);await send(ONLINE,'canlı mod');
+ log((await m)?'Robot canlı moda geçti':'Canlı mod cevabı gelmedi, devam ediliyor');
+ await sleep(300);
+ await send(ARANGE,'modülleri say');
+ await sleep(600);
+ clearInterval(hb);hb=setInterval(()=>{if(link&&!busy)link.write(ARANGE)},2000);
+ await send(CMD.matrix(faceHex(FACES.smile)),'gülen yüz');
+ await send(CMD.sound('hello'),'merhaba sesi');
+ if(!answered){chip('wait','Bağlı, cevap yok');log('Robot henüz cevap vermedi; komutlar yine de gönderiliyor. Ayarlar › Bağlantı testi ile deneyin.')}
 }
-
+let busy=false;
 /* ---------- çalıştırma ---------- */
 let running=false,abort=false;
 async function run(){
  if(running||!prog.length){if(!prog.length){beep(200,.15,'sawtooth');$('train').animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:300})}return}
- closeMenu();running=true;abort=false;$('goBtn').disabled=true;
+ closeMenu();running=true;busy=true;abort=false;$('goBtn').disabled=true;
  rb={x:START.x,y:START.y,d:START.d,face:'smile',led:null};trail=[{x:START.x,y:START.y}];drawTrail();placeBot();drawFace();
  const steps=[];prog.forEach((p,i)=>{for(let r=0;r<p.n;r++)steps.push(i)});
  for(const i of steps){if(abort)break;
   document.querySelectorAll('.pc').forEach(c=>c.classList.toggle('now',+c.dataset.i===i));
   const k=prog[i].k,c=C[k],ms=c.ms();
-  await Promise.all([simDo(k,ms),link&&c.py?exec(c.py(),ms):null]);
+  await Promise.all([simDo(k,ms),link&&c.live?c.live():null]);
  }
  document.querySelectorAll('.pc.now').forEach(c=>c.classList.remove('now'));
- if(link)await exec('rocky.stop()',50,false);
+ if(link)await send(CMD.stop(),'dur');
  if(!abort&&rb.x===star.x&&rb.y===star.y)party();
- running=false;$('goBtn').disabled=false;
+ running=false;busy=false;$('goBtn').disabled=false;
 }
 $('goBtn').onclick=run;
-$('stopBtn').onclick=async()=>{abort=true;beep(300,.12);if(link){await exec('rocky.stop()',0,false);await exec('codey.speaker.stop_sounds()',0,false)}};
+$('stopBtn').onclick=async()=>{abort=true;beep(300,.12);if(link){await send(CMD.stop(),'dur');await send(CMD.stopSnd(),'sesi kes')}};
 $('btBtn').onclick=connectBT;$('usbBtn').onclick=connectUSB;
 
 /* ---------- öğretmen paneli (basılı tut) ---------- */
@@ -518,27 +629,29 @@ const sheet=$('sheet');
 function openSheet(){fillSettings();$('py').value=toPython();sheet.hidden=false;$('shClose').focus()}
 $('shClose').onclick=()=>{sheet.hidden=true};
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
-addEventListener('keydown',e=>{if(e.key==='Escape'){sheet.hidden=true;closeMenu()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){sheet.hidden=true;closeMenu();if(!$('pick').hidden)endPick(null)}});
 const RNG=[['sSpeed','speed','oSpeed',v=>v],['sStep','step','oStep',v=>v.toFixed(1)+' sn'],['sTurnSpeed','turnSpeed','oTurnSpeed',v=>v],['sTurnTime','turnTime','oTurnTime',v=>v.toFixed(2)+' sn']];
-function fillSettings(){for(const [i,k,o,f] of RNG){$(i).value=S[k];$(o).textContent=f(S[k])}$('sTurnMode').value=S.turnMode;$('sFlip').checked=S.flip;$('sSnd').checked=S.snd;$('sAll').checked=S.all;$('sResp').checked=S.resp}
+function fillSettings(){for(const [i,k,o,f] of RNG){$(i).value=S[k];$(o).textContent=f(S[k])}$('sFlip').checked=S.flip;$('sSnd').checked=S.snd;$('sAll').checked=S.all}
 for(const [i,k,o,f] of RNG)$(i).addEventListener('input',e=>{S[k]=+e.target.value;$(o).textContent=f(S[k]);save();$('py').value=toPython()});
-$('sTurnMode').onchange=e=>{S.turnMode=e.target.value;save();$('py').value=toPython()};
-[['sFlip','flip'],['sSnd','snd'],['sAll','all'],['sResp','resp']].forEach(([i,k])=>$(i).onchange=e=>{S[k]=e.target.checked;save();$('py').value=toPython()});
+[['sFlip','flip'],['sSnd','snd'],['sAll','all']].forEach(([i,k])=>$(i).onchange=e=>{S[k]=e.target.checked;save();$('py').value=toPython()});
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok,2500)}catch(e){toast('Kopyalanamadı; metni seçip elle kopyalayın.',3500)}};
 $('pyCopy').onclick=()=>copy($('py').value,'Python kodu kopyalandı');
 $('logCopy').onclick=()=>copy(logs.join('\n'),'Kayıt kopyalandı');
 $('logClr').onclick=()=>{logs.length=0;logEl.textContent=''};
-$('cmdBtn').onclick=async()=>{const v=$('cmd').value.trim();if(!v)return;if(!link){toast('Önce robota bağlanın.',2500);return}await exec(v,300,true)};
-$('testBtn').onclick=async()=>{if(!link){toast('Önce robota bağlanın.',2500);return}
- log('— bağlantı testi —');answered=false;await link.write(ONLINE);await sleep(500);
- await exec('codey.led.show(0, 0, 255)',400,true);await exec('codey.speaker.play_melody("hi")',400,false);
- await exec(`codey.display.show_image("${faceHex(FACES.heart)}", 0, 0)`,400,true);
- toast(answered?'Robot cevap verdi: bağlantı çalışıyor.':'Komutlar gönderildi ama cevap gelmedi. Robot mavi ışık yaktıysa sorun yok; yakmadıysa kaydı kopyalayıp inceleyin.',7000)};
+$('testBtn').onclick=async()=>{if(!link){toast('Önce robota bağlanın.',2500);return}if(busy)return;busy=true;
+ try{log('— bağlantı testi —');answered=false;const m=waitMode(5000);await send(ONLINE,'canlı mod');await m;await sleep(300);await send(ARANGE,'modülleri say');await sleep(400);
+ await send(CMD.rgb(0,0,255),'mavi ışık');await sleep(300);await send(CMD.matrix(faceHex(FACES.heart)),'kalp');await sleep(300);await send(CMD.sound('hello'),'merhaba sesi');await sleep(1500);
+ toast('Robot mavi ışık yakıp kalp gösterdiyse bağlantı çalışıyor.'+(answered?' Robot da cevap verdi.':''),7000)}finally{busy=false}};
+$('offBtn').onclick=async()=>{if(!link){toast('Önce robota bağlanın.',2500);return}if(busy)return;busy=true;clearInterval(hb);
+ try{const m=waitMode(5000);await send(OFFLINE,'normal mod');toast((await m)?'Codey normal moda döndü; yüklenmiş programı çalışır.':'Komut gönderildi; robotu kapatıp açmanız gerekebilir.',6000)}finally{busy=false}};
+$('turnBtn').onclick=async()=>{if(!link){toast('Önce robota bağlanın.',2500);return}if(busy)return;busy=true;sheet.hidden=true;
+ try{log('— dönüş denemesi —');for(let i=0;i<4;i++){await drive(CMD.right(S.turnSpeed),S.turnTime*1000);await sleep(500)}}finally{busy=false;sheet.hidden=false}};
 
 /* ---------- başlangıç ---------- */
 drawMat();drawTabs();drawPal();drawTrain();setConnUI();
 log('Kodla Codey hazır. Bluetooth: '+(navigator.bluetooth?'var':'yok')+', USB: '+(navigator.serial?'var':'yok'));
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+if(NATIVE){$('usbBtn').hidden=true;log('Android uygulaması olarak çalışıyor')}
+else{try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
 </body>

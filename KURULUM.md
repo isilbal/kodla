@@ -62,28 +62,28 @@ Dişli düğmesini basılı tutun ve **mBlock için Python kodu** bölümüne in
 | Halıda bir kare | Yıldızı oraya taşır; robot programın sonunda yıldızın üstüne varırsa konfeti yağar |
 | Dişli (1 saniye basılı tut) | Öğretmen ayarları; çocuklar yanlışlıkla açamaz |
 
-Kartlar ve robotta karşılıkları:
+Kartlar ve robotta karşılıkları (canlı mod):
 
-| Kart | Robot komutu |
+| Kart | Robota giden komut |
 |---|---|
-| İleri / geri oku | Bir adım ileri/geri (`rocky.forward` / `rocky.backward`) |
-| Sola / sağa dönen ok | 90° dönüş (`rocky.turn_left_by_degree` / `turn_right_by_degree`) |
-| Daire ok | Kendi çevresinde tam tur |
-| Yüzler | Gülen, üzgün, şaşkın, kalp, ekranı kapat (`codey.display.show_image`) |
-| Ampuller | Kırmızı, yeşil, mavi, sarı ışık, söndür (`codey.led.show`) |
+| İleri / geri oku | Rocky'yi adım süresi kadar sürer, sonra durdurur |
+| Sola / sağa dönen ok | Rocky'yi dönüş süresi kadar döndürür, sonra durdurur |
+| Daire ok | Dört dönüş süresi boyunca döner (tam tur) |
+| Yüzler | Gülen, üzgün, şaşkın, kalp; ekranı kapat |
+| Ampuller | Kırmızı, yeşil, mavi, sarı ışık; söndür |
 | Sesler | Merhaba, kedi, gülme, yaşasın sesleri ve do-re-mi notaları |
 | Kum saati | 1 saniye bekle |
 
-Öğretmen ayarlarında bir adımın süresi, hız ve dönüş biçimi değiştirilebilir. Robotun bir adımını, sınıftaki halının kare boyuna denk gelecek şekilde ayarlayabilirsiniz (örneğin 15 cm'lik kareler için adım süresini deneyerek bulun).
+Öğretmen ayarlarında bir adımın süresi, hız, dönüş hızı ve dönüş süresi değiştirilebilir. Canlı modda Codey "90 derece dön" komutu tanımadığı için dönüşler süreyle yapılır: **Dönüşü dene** düğmesi robotu 4 kez sağa döndürür; tam bir tur atana kadar dönüş süresini ayarlayın. Robotun bir adımını, sınıftaki halının kare boyuna denk gelecek şekilde ayarlayabilirsiniz (örneğin 15 cm'lik kareler için adım süresini deneyerek bulun).
 
 ## 6. Sorun giderme
 
-Bu uygulama, mBlock'un "Canlı" modda kullandığı Makeblock iletişim kuralıyla (F3…F4 çerçeveleri içinde Python komutları) robotla konuşur. Bu kural Makeblock'un resmî `makeblock` Python paketinden alınmıştır; aynı ailedeki HaloCode ve CyberPi kartlarında belgelenmiştir. Codey Rocky'de henüz gerçek cihazla denenmedi. İlk bağlantıda şunlara bakın:
+Uygulama robotla, mBlock'un Codey için canlı modda kullandığı iletişim kuralıyla konuşur: önce robotu canlı moda geçirir (robot bu sırada kısa bir yeniden başlatma yapar), sonra her kart için Makeblock'un Neuron komut paketlerini gönderir. Bu kural Makeblock'un mBlock için yazdığı resmî `meoser` paketinden alınmıştır.
 
-- **Dişli › Bağlantı testi:** Robot mavi ışık yakıp kalp gösterirse her şey çalışıyor demektir.
-- **Kayıt** bölümü robota giden (→) ve robottan gelen (←) her şeyi gösterir. Bir sorun olursa **Kaydı kopyala** ile kaydı saklayın.
-- Komutlar gidiyor ama robot hiç cevap vermiyorsa **Her komuttan sonra robotun cevabını bekle** kutusunu kapatın; uygulama sürelere göre ilerler.
-- Robot hiç tepki vermiyorsa Codey'nin yazılımı eski olabilir: mBlock 5'te Codey'yi bağlayıp **Canlı** moda geçin ve önerilen güncellemeyi yapın.
-- Robotun yüzü baş aşağı görünüyorsa **Robotun yüzü ters görünüyorsa çevir** kutusunu işaretleyin.
-- Dönüşler 90°'den az ya da çok oluyorsa **Dönüş biçimi › Süreyle** seçip süreyi ayarlayın.
+- **Dişli › Bağlantı testi:** Robot mavi ışık yakıp kalp gösterir ve "hello" der.
+- **Kayıt** bölümünde "Robot canlı moda geçti" ve "Codey bulundu / Rocky bulundu" satırları bağlantının sağlıklı olduğunu gösterir. Bir sorun olursa **Kaydı kopyala** ile kaydı saklayın.
+- Robotun yüzü baş aşağı ya da ayna görüntüsü gibi görünüyorsa **Robotun yüzü ters görünüyorsa çevir** kutusunu işaretleyin.
+- Dönüşler 90°'den az ya da fazlaysa **Dönüşü dene** ile dönüş süresini ayarlayın. Pil azaldıkça dönüşler kısalabilir.
+- Ders bitince **Robotu normal moda döndür** düğmesi Codey'yi canlı moddan çıkarır; mBlock'tan yüklenmiş programı yine çalışır. Robotu kapatıp açmak da genellikle yeterlidir.
+- USB'de "Port meşgul" uyarısı çıkarsa mBlock ve mLink'i kapatın, kabloyu çıkarıp takın.
 - Bağlantı hiç kurulamazsa 4. bölümdeki mBlock yolu her durumda çalışır.
