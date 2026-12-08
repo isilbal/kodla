@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kodla Codey</title>
+<meta name="claude:search" content="Okul öncesi çocuklar için resimli kartlarla robot programlama ortamı. Çocuk ok, yüz, ışık ve ses kartlarını sıraya dizer, yeşil başlat düğmesine basar; ekrandaki halıda sanal robot ve Bluetooth ya da USB ile bağlı gerçek robot programı uygular. Renkli, büyük düğmeli, yazısız bir blok kodlama tahtası; Bee-Bot ve ScratchJr benzeri.">
+<meta name="theme-color" content="#2b6ef2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: neşeli, sakin, yazısız; çocuk tek bakışta ne yapacağını anlar
+   IDEA: sınıf halısında robot oyunu — kartlar bir trene dizilir, robot halıda yürür
+   PICTURE: 5x5 renkli oyun halısı, üstünde yıldız ve robot; yanında robotun ışıklı yüz ekranı
+   COLOUR and TYPE: sıcak krem zemin, kategori renkleri (mavi hareket, sarı yüz, mor ses, turuncu ışık), Baloo 2
+   LAYOUT: genişte halı solda, program treni ve kart kutusu sağda; dar ekranda halı, düğmeler, tren, kartlar */
+:root{color-scheme:light dark;--bg:light-dark(#fff6e6,#17151f);--panel:light-dark(#ffffff,#24212f);--ink:light-dark(#2a2340,#f3efff);--soft:light-dark(#7b7092,#a99fc2);--line:light-dark(#efe1c6,#3a3549);--move:#2b6ef2;--face:#f5b301;--light:#ff7a1a;--sound:#a24bea;--misc:#12a88a;--go:#1fb35a;--stop:#ef3b4b;--rail:light-dark(#f3e3c4,#322d40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid #2b6ef2;outline-offset:3px}
+svg{display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:10px max(2vw,12px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:26px;letter-spacing:-.5px;margin-right:auto}
+.brand svg{width:40px;height:40px}
+.conn{display:flex;align-items:center;gap:8px;height:52px;padding:0 14px 0 10px;border-radius:26px;background:var(--panel);box-shadow:0 2px 0 var(--line);font-weight:700;font-size:16px}
+.conn svg{width:30px;height:30px}
+.conn.on{background:#d9f7e4;color:#0d6b35}
+:root[data-theme=dark] .conn.on{background:#173d29;color:#8ff0b6}
+.chip{display:flex;align-items:center;gap:8px;height:52px;padding:0 14px;border-radius:26px;background:var(--panel);font-weight:700;font-size:15px;color:var(--soft)}
+.dot{width:14px;height:14px;border-radius:50%;background:#c9c1d8;flex:none}
+.chip.wait .dot{background:#f5b301;animation:blink 1s infinite}
+.chip.ok .dot{background:var(--go)}
+.chip.bad .dot{background:var(--stop)}
+@keyframes blink{50%{opacity:.25}}
+.gear{position:relative;width:52px;height:52px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.gear svg{width:30px;height:30px}
+.gear .ring{position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#2b6ef2 var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 26px,#000 27px);mask:radial-gradient(circle,transparent 26px,#000 27px)}
+</style>
+<header class="top">
+  <div class="brand" aria-label="Kodla Codey">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="38" rx="12" fill="#2b6ef2"/><rect x="15" y="21" width="34" height="18" rx="5" fill="#13204a"/><circle cx="25" cy="30" r="3.5" fill="#7ff0ff"/><circle cx="39" cy="30" r="3.5" fill="#7ff0ff"/><rect x="28" y="5" width="8" height="10" rx="3" fill="#ff7a1a"/><rect x="14" y="48" width="12" height="8" rx="3" fill="#2a2340"/><rect x="38" y="48" width="12" height="8" rx="3" fill="#2a2340"/></svg>
+    <span>Kodla</span>
+  </div>
+  <button class="conn" id="btBtn" aria-label="Bluetooth ile bağlan">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2b6ef2"/><path d="M10 11l12 10-6 5V6l6 5-12 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <span>Bluetooth</span>
+  </button>
+  <button class="conn" id="usbBtn" aria-label="USB kablosu ile bağlan">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2a2340"/><path d="M16 6v19M16 6l-3 4h6zM16 21l-6-4v-4M16 18l6-3v-3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.4" fill="#fff"/><rect x="8" y="11" width="4" height="3" fill="#fff"/><circle cx="22" cy="11" r="2" fill="#fff"/></svg>
+    <span>USB</span>
+  </button>
+  <div class="chip" id="chip" role="status"><span class="dot"></span><span id="chipTxt">Robot yok</span></div>
+  <button class="gear" id="gear" aria-label="Öğretmen ayarları (basılı tutun)">
+    <span class="ring" id="gearRing"></span>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--soft)" d="M13.5 3h5l.8 3.4 2.4 1 3-1.8 3.5 3.5-1.8 3 1 2.4 3.4.8v5l-3.4.8-1 2.4 1.8 3-3.5 3.5-3-1.8-2.4 1-.8 3.4h-5l-.8-3.4-2.4-1-3 1.8-3.5-3.5 1.8-3-1-2.4L3 18.5v-5l3.4-.8 1-2.4-1.8-3 3.5-3.5 3 1.8 2.4-1zM16 11a5 5 0 100 10 5 5 0 000-10z"/></svg>
+  </button>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;padding:0 max(2vw,12px) 18px;align-items:start}
+.stage{background:var(--panel);border-radius:28px;padding:16px;box-shadow:0 4px 0 var(--line)}
+.mat{position:relative;aspect-ratio:1;width:100%;max-width:560px;margin:0 auto}
+.mat>svg{position:absolute;inset:0;width:100%;height:100%}
+.under{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.screen{background:#13204a;border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:repeat(16,1fr);gap:3px;width:min(260px,62%)}
+.screen i{aspect-ratio:1;border-radius:50%;background:#26346a}
+.screen i.on{background:#7ff0ff;box-shadow:0 0 6px #7ff0ff}
+.lamp{width:54px;height:54px;border-radius:50%;background:#d8d2e4;border:5px solid #b7aecb;transition:background .2s,box-shadow .2s}
+.hint{font-size:14px;color:var(--soft);text-align:center;margin:8px 0 0}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage .mat{max-width:440px}}
+</style>
+<main class="app">
+<section class="stage" aria-label="Oyun halısı">
+  <div class="mat"><svg id="mat" viewBox="0 0 500 500" role="img" aria-label="Robotun yürüdüğü halı"></svg></div>
+  <div class="under">
+    <div class="screen" id="screen" aria-label="Robotun yüz ekranı"></div>
+    <div class="lamp" id="lamp" aria-label="Robotun ışığı"></div>
+  </div>
+  <p class="hint">Yıldızı taşımak için halıda bir kareye dokun</p>
+</section>
+
+<style>
+.work{display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;gap:12px;align-items:center}
+.big{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .1s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.big svg{width:54px;height:54px}
+.go{background:var(--go)}.stopb{background:var(--stop)}
+.small{width:64px;height:64px;border-radius:50%;background:var(--panel);display:grid;place-items:center;box-shadow:0 4px 0 var(--line)}
+.small svg{width:36px;height:36px}
+.small.arm{background:#ffe1e4;animation:wob .3s 3}
+@keyframes wob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.spacer{flex:1}
+.go[disabled]{opacity:.45}
+.train{background:var(--rail);border-radius:28px;padding:14px;min-height:140px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.flag{width:84px;height:100px;border-radius:20px;background:var(--go);display:grid;place-items:center;flex:none}
+.flag svg{width:56px;height:56px}
+.slot{width:84px;height:100px;border-radius:20px;border:4px dashed light-dark(#d9c49c,#4b4460);flex:none}
+.pc{position:relative;width:84px;height:100px;border-radius:20px;display:grid;place-items:center;flex:none;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .15s}
+.pc.new{animation:pop .22s ease-out}
+.pc svg{width:62px;height:62px}
+.pc .n{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+.pc .n b{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.2)}
+.pc.now{outline:6px solid #ffe14a;outline-offset:2px;transform:scale(1.08)}
+.pc.sel{outline:5px solid var(--ink);outline-offset:2px}
+@keyframes pop{from{transform:scale(.4)}}
+</style>
+<section class="work">
+  <div class="bar">
+    <button class="big go" id="goBtn" aria-label="Başlat"><svg viewBox="0 0 64 64"><path d="M20 12l34 20-34 20z" fill="#fff"/></svg></button>
+    <button class="big stopb" id="stopBtn" aria-label="Dur"><svg viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="6" fill="#fff"/></svg></button>
+    <span class="spacer"></span>
+    <button class="small" id="undoBtn" aria-label="Son kartı geri al"><svg viewBox="0 0 40 40"><path d="M14 9L5 18l9 9M6 18h17a10 10 0 010 20h-5" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="small" id="clearBtn" aria-label="Hepsini sil (iki kez dokun)"><svg viewBox="0 0 40 40"><path d="M8 11h24M16 11V7h8v4M11 11l2 23h14l2-23" fill="none" stroke="var(--stop)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="train" id="train" aria-label="Program"></div>
+
+<style>
+.box{background:var(--panel);border-radius:28px;padding:14px;box-shadow:0 4px 0 var(--line)}
+.tabs{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tab{width:68px;height:60px;border-radius:18px;display:grid;place-items:center;opacity:.55;transition:opacity .15s,transform .15s}
+.tab svg{width:42px;height:42px}
+.tab[aria-selected=true]{opacity:1;transform:translateY(-3px);box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.pal{display:flex;flex-wrap:wrap;gap:12px}
+.card{width:96px;height:96px;border-radius:22px;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .1s}
+.card:active{transform:translateY(4px) scale(.96);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.card svg{width:68px;height:68px}
+@media(max-width:600px){.card{width:78px;height:78px}.card svg{width:56px;height:56px}.pc,.slot,.flag{width:66px;height:80px}.pc svg{width:48px;height:48px}.flag svg{width:42px;height:42px}.big{width:76px;height:76px}.big svg{width:44px;height:44px}.small{width:56px;height:56px}.tab{width:56px;height:52px}.tab svg{width:34px;height:34px}.conn span{display:none}.conn{padding:0;width:48px;height:48px;justify-content:center}.brand span{display:none}.brand svg{width:36px;height:36px}.chip{height:48px;padding:0 12px;font-size:14px}.gear{width:48px;height:48px}.top{gap:8px;flex-wrap:nowrap}.chip{flex:0 1 auto;overflow:hidden;white-space:nowrap}}
+</style>
+  <div class="box">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="pal" id="pal"></div>
+  </div>
+</section>
+</main>
+
+<style>
+.menu{position:fixed;z-index:20;background:var(--panel);border-radius:22px;padding:10px;display:flex;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.menu button{width:58px;height:58px;border-radius:16px;background:var(--bg);display:grid;place-items:center}
+.menu button[aria-pressed=true]{background:#2b6ef2}
+.menu svg{width:38px;height:38px}
+.party{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.party i{position:absolute;width:12px;height:18px;border-radius:3px;top:-20px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:.2}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#2a2340;color:#fff;padding:12px 20px;border-radius:16px;font-size:16px;max-width:min(560px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+</style>
+<div class="menu" id="menu" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(20,16,32,.55);display:grid;place-items:center;padding:12px}
+.sheet>div{background:var(--panel);border-radius:24px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:22px 22px 26px;user-select:text;-webkit-user-select:text}
+.sheet h2{font-size:30px;line-height:1.05;margin:0 0 4px}
+.sheet h3{font-size:20px;margin:22px 0 8px}
+.sheet p,.sheet li{font-size:16px;margin:4px 0}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row label{flex:1 1 220px}
+.row input[type=range]{flex:1 1 180px;accent-color:#2b6ef2;height:32px}
+.row output{width:56px;text-align:right;font-weight:700;white-space:nowrap}
+.row input[type=checkbox]{width:28px;height:28px;accent-color:#2b6ef2}
+.row select,.sheet input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.sheet textarea,.sheet pre{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:light-dark(#f6f1ff,#1a1724);color:var(--ink);border-radius:12px;border:2px solid var(--line);padding:10px;white-space:pre;overflow:auto}
+.sheet textarea{height:220px;resize:vertical}
+.sheet pre{height:180px;margin:0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#2b6ef2;color:#fff;font-weight:700;font-size:16px}
+.btn.alt{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.close{float:right;width:48px;height:48px;border-radius:50%;background:var(--bg);font-size:28px;line-height:1}
+.note{background:light-dark(#fff3d6,#3a3020);border-radius:12px;padding:10px 14px;font-size:15px}
+</style>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
+<div>
+  <button class="close" id="shClose" aria-label="Kapat">×</button>
+  <h2 id="shT">Öğretmen ayarları</h2>
+  <p style="color:var(--soft)">Bu pencere, düğme basılı tutularak açılır; çocuklar yanlışlıkla açamaz.</p>
+
+  <h3>Robotun hareketi</h3>
+  <div class="row"><label for="sSpeed">İleri / geri hız</label><input type="range" id="sSpeed" min="20" max="100" step="5"><output id="oSpeed"></output></div>
+  <div class="row"><label for="sStep">Bir adımın süresi (saniye)</label><input type="range" id="sStep" min="0.4" max="2.5" step="0.1"><output id="oStep"></output></div>
+  <div class="row"><label for="sTurnMode">Dönüş biçimi</label><select id="sTurnMode"><option value="deg">90 derece (jiroskopla)</option><option value="time">Süreyle</option></select></div>
+  <div class="row"><label for="sTurnSpeed">Dönüş hızı</label><input type="range" id="sTurnSpeed" min="20" max="100" step="5"><output id="oTurnSpeed"></output></div>
+  <div class="row"><label for="sTurnTime">Süreyle dönüşte süre (saniye)</label><input type="range" id="sTurnTime" min="0.2" max="2" step="0.05"><output id="oTurnTime"></output></div>
+  <div class="row"><label for="sFlip">Robotun yüzü ters görünüyorsa çevir</label><input type="checkbox" id="sFlip"></div>
+  <div class="row"><label for="sSnd">Ekrandaki sesler</label><input type="checkbox" id="sSnd"></div>
+
+  <h3>Bağlantı</h3>
+  <div class="row"><label for="sAll">Bluetooth listesinde bütün cihazları göster (robot listede çıkmıyorsa)</label><input type="checkbox" id="sAll"></div>
+  <div class="row"><label for="sResp">Her komuttan sonra robotun cevabını bekle</label><input type="checkbox" id="sResp"></div>
+  <div class="row" style="border:0"><label for="cmd">Robota tek komut gönder (deneme)</label></div>
+  <div class="btns" style="margin-top:0"><input type="text" id="cmd" style="flex:1 1 260px" value='codey.speaker.play_melody("hello")' spellcheck="false" autocapitalize="off"><button class="btn" id="cmdBtn">Gönder</button><button class="btn alt" id="testBtn">Bağlantı testi</button></div>
+  <h3>Kayıt</h3>
+  <pre id="log" aria-live="polite"></pre>
+  <div class="btns"><button class="btn alt" id="logCopy">Kaydı kopyala</button><button class="btn alt" id="logClr">Temizle</button></div>
+
+  <h3>mBlock için Python kodu</h3>
+  <p>Çocukların dizdiği program aşağıda Python olarak hazır. mBlock 5'te Codey'yi seçip Python moduna geçin, kodu yapıştırıp <b>Yükle</b> deyin. Robot açılınca ve A düğmesine basılınca program çalışır.</p>
+  <textarea id="py" readonly spellcheck="false"></textarea>
+  <div class="btns"><button class="btn" id="pyCopy">Kodu kopyala</button></div>
+
+  <h3>Kurulum özeti</h3>
+  <div class="note">
+  <p><b>Android tablet/telefon:</b> Chrome ile uygulamanın adresini açın. Bluetooth ve Konum açık olsun. Bluetooth düğmesine basıp listeden Codey'yi seçin. Chrome menüsünden “Ana ekrana ekle” ile uygulama gibi kurun.</p>
+  <p><b>Bilgisayar:</b> Chrome veya Edge kullanın. USB kablosunu takın, mBlock'u kapatın (portu meşgul eder), USB düğmesine basıp portu seçin. Bilgisayarda Bluetooth 4.0 varsa Bluetooth düğmesi de çalışır.</p>
+  <p><b>Önemli:</b> Bağlantı yalnızca https:// ile açılan adreste çalışır (ör. GitHub Pages). Önizleme penceresinde robot bağlantısı kapalıdır; sanal halı çalışır.</p>
+  </div>
+</div>
+</div>
+
+<script>
+{
+/* ---------- ayarlar ve kalıcı durum ---------- */
+const KEY='kodla-codey-v1';
+const DEF={speed:50,step:1,turnMode:'deg',turnSpeed:40,turnTime:0.6,flip:false,snd:true,all:false,resp:true};
+let S={...DEF},prog=[],star={x:2,y:1};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S={...DEF,...(d.S||{})};prog=Array.isArray(d.prog)?d.prog:[];if(d.star)star=d.star;}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,prog,star}))}catch(e){}};
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- 16x8 yüz resimleri ---------- */
+const FACES={
+ smile:['................','..##........##..','..##........##..','................','.#............#.','..#..........#..','...##########...','................'],
+ sad:['................','..##........##..','..##........##..','................','................','....########....','...#........#...','..#..........#..'],
+ wow:['................','..###......###..','..#.#......#.#..','..###......###..','................','......####......','......#..#......','......####......'],
+ heart:['....##....##....','...####..####...','...##########...','...##########...','....########....','.....######.....','......####......','.......##.......'],
+ blank:Array(8).fill('................')
+};
+const faceHex=rows=>{let h='';for(let c=0;c<16;c++){let b=0;for(let r=0;r<8;r++)if(rows[r][c]==='#')b|=S.flip?(1<<r):(1<<(7-r));h+=b.toString(16).padStart(2,'0')}return h};
+
+/* ---------- simge çizimleri ---------- */
+const W='#fff';
+const faceIco=(m)=>`<circle cx="32" cy="32" r="26" fill="#fff3b0" stroke="#2a2340" stroke-width="3"/>`+m;
+const bulb=c=>`<path d="M32 6a18 18 0 0110 33c-2 2-3 4-3 7H25c0-3-1-5-3-7A18 18 0 0132 6z" fill="${c}" stroke="#2a2340" stroke-width="3"/><rect x="24" y="48" width="16" height="9" rx="3" fill="#6d6680"/>`;
+const noteIco=c=>`<path d="M26 44V12l22-5v31" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cx="19" cy="45" rx="9" ry="7" fill="${c}" stroke="#fff" stroke-width="3"/><ellipse cx="41" cy="39" rx="9" ry="7" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+const ICON={
+ fwd:`<path d="M32 6L56 32H41v26H23V32H8z" fill="${W}"/>`,
+ back:`<path d="M32 58L56 32H41V6H23v26H8z" fill="${W}"/>`,
+ left:`<path d="M46 58V30a12 12 0 00-12-12h-8V6L6 24l20 18V30h8v28z" fill="${W}"/>`,
+ right:`<path d="M18 58V30a12 12 0 0112-12h8V6l20 18-20 18V30h-8v28z" fill="${W}"/>`,
+ spin:`<path d="M32 12a20 20 0 1 1-18 11" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round"/><path d="M4 20l14-8 4 15z" fill="${W}"/>`,
+ smile:faceIco(`<circle cx="23" cy="27" r="4" fill="#2a2340"/><circle cx="41" cy="27" r="4" fill="#2a2340"/><path d="M20 38q12 12 24 0" fill="none" stroke="#2a2340" stroke-width="4" stroke-linecap="round"/>`),
+ sad:faceIco(`<circle cx="23" cy="27" r="4" fill="#2a2340"/><circle cx="41" cy="27" r="4" fill="#2a2340"/><path d="M20 46q12-12 24 0" fill="none" stroke="#2a2340" stroke-width="4" stroke-linecap="round"/>`),
+ wow:faceIco(`<circle cx="23" cy="25" r="5" fill="none" stroke="#2a2340" stroke-width="3.5"/><circle cx="41" cy="25" r="5" fill="none" stroke="#2a2340" stroke-width="3.5"/><circle cx="32" cy="42" r="6" fill="#2a2340"/>`),
+ heart:`<path d="M32 56S6 40 6 22a13 13 0 0126-4 13 13 0 0126 4c0 18-26 34-26 34z" fill="#ff3d6e" stroke="#fff" stroke-width="3"/>`,
+ blank:`<rect x="6" y="14" width="52" height="36" rx="8" fill="#13204a" stroke="#fff" stroke-width="3"/><path d="M24 24l16 16M40 24L24 40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+ red:bulb('#ff3b3b'),green:bulb('#2fd15a'),blue:bulb('#3b7bff'),yellow:bulb('#ffd83b'),off:bulb('#cfcad9'),
+ hello:`<path d="M10 12h44a5 5 0 015 5v22a5 5 0 01-5 5H30l-12 10v-10h-8a5 5 0 01-5-5V17a5 5 0 015-5z" fill="#fff"/><circle cx="22" cy="28" r="3.5" fill="#a24bea"/><circle cx="32" cy="28" r="3.5" fill="#a24bea"/><circle cx="42" cy="28" r="3.5" fill="#a24bea"/>`,
+ meow:`<path d="M12 10l12 12h16l12-12 2 26a22 20 0 01-44 0z" fill="#ffb347" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="34" r="3.5" fill="#2a2340"/><circle cx="40" cy="34" r="3.5" fill="#2a2340"/><path d="M29 41l3 3 3-3M8 40h10M8 46h10M46 40h10M46 46h10" fill="none" stroke="#2a2340" stroke-width="2.5" stroke-linecap="round"/>`,
+ laugh:faceIco(`<path d="M17 27q6-7 12 0M35 27q6-7 12 0" fill="none" stroke="#2a2340" stroke-width="4" stroke-linecap="round"/><path d="M18 36h28q-2 14-14 14t-14-14z" fill="#2a2340"/><path d="M24 44q8 5 16 0" fill="#ff7a8a"/>`),
+ tada:`<path d="M32 4l7 17 18 1-14 11 5 18-16-10-16 10 5-18L7 22l18-1z" fill="#ffd83b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`,
+ do:noteIco('#ff3b3b'),re:noteIco('#ffd83b'),mi:noteIco('#2fd15a'),
+ wait:`<path d="M16 6h32M16 58h32M20 6c0 16 24 16 24 26S20 42 20 58M44 6c0 16-24 16-24 26s24 10 24 26" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round"/><path d="M26 52h12l-6-8z" fill="${W}"/>`
+};
+const svg=(k,vb='0 0 64 64')=>`<svg viewBox="${vb}" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ---------- kartlar: robot komutu, süre, sanal etki ---------- */
+const turnPy=(d)=>S.turnMode==='deg'?`rocky.turn_${d}_by_degree(90, ${S.turnSpeed})`:`rocky.turn_${d}(${S.turnSpeed}, ${S.turnTime})`;
+const turnMs=()=>S.turnMode==='deg'?Math.round(1400*40/S.turnSpeed)+300:Math.round(S.turnTime*1000)+150;
+const C={
+ fwd:{cat:'move',name:'İleri',py:()=>`rocky.forward(${S.speed}, ${S.step})`,ms:()=>S.step*1000+150,sim:{mv:1}},
+ back:{cat:'move',name:'Geri',py:()=>`rocky.backward(${S.speed}, ${S.step})`,ms:()=>S.step*1000+150,sim:{mv:-1}},
+ left:{cat:'move',name:'Sola dön',py:()=>turnPy('left'),ms:turnMs,sim:{tr:-1}},
+ right:{cat:'move',name:'Sağa dön',py:()=>turnPy('right'),ms:turnMs,sim:{tr:1}},
+ spin:{cat:'move',name:'Fırıl fırıl dön',py:()=>`rocky.turn_right_by_degree(360, ${Math.max(S.turnSpeed,50)})`,ms:()=>3200,sim:{tr:4}},
+ smile:{cat:'face',name:'Gülen yüz',face:'smile'},sad:{cat:'face',name:'Üzgün yüz',face:'sad'},wow:{cat:'face',name:'Şaşkın yüz',face:'wow'},heart:{cat:'face',name:'Kalp',face:'heart'},
+ blank:{cat:'face',name:'Ekranı kapat',py:()=>'codey.display.clear()',ms:()=>300,sim:{face:'blank'}},
+ red:{cat:'light',name:'Kırmızı ışık',rgb:[255,0,0]},green:{cat:'light',name:'Yeşil ışık',rgb:[0,255,0]},blue:{cat:'light',name:'Mavi ışık',rgb:[0,0,255]},yellow:{cat:'light',name:'Sarı ışık',rgb:[255,200,0]},
+ off:{cat:'light',name:'Işığı söndür',py:()=>'codey.led.off()',ms:()=>300,sim:{led:null}},
+ hello:{cat:'sound',name:'Merhaba sesi',mel:'hello'},meow:{cat:'sound',name:'Kedi sesi',mel:'meow'},laugh:{cat:'sound',name:'Gülme sesi',mel:'laugh'},tada:{cat:'sound',name:'Yaşasın sesi',mel:'level-up'},
+ do:{cat:'sound',name:'Do notası',note:'C4',hz:262},re:{cat:'sound',name:'Re notası',note:'D4',hz:294},mi:{cat:'sound',name:'Mi notası',note:'E4',hz:330},
+ wait:{cat:'misc',name:'Bekle',py:null,ms:()=>1000,sim:{}}
+};
+for(const k in C){const c=C[k];
+ if(c.face){c.py=()=>`codey.display.show_image("${faceHex(FACES[c.face])}", 0, 0)`;c.ms=()=>500;c.sim={face:c.face}}
+ if(c.rgb){c.py=()=>`codey.led.show(${c.rgb.join(', ')})`;c.ms=()=>400;c.sim={led:c.rgb}}
+ if(c.mel){c.py=()=>`codey.speaker.play_melody_until_done("${c.mel}")`;c.ms=()=>1400;c.sim={snd:k}}
+ if(c.note){c.py=()=>`codey.speaker.play_note("${c.note}", 0.5)`;c.ms=()=>650;c.sim={snd:k}}
+}
+const CATS=[{id:'move',tr:'Hareket',col:'var(--move)',ico:'fwd'},{id:'face',tr:'Yüzler',col:'var(--face)',ico:'smile'},{id:'light',tr:'Işıklar',col:'var(--light)',ico:'red'},{id:'sound',tr:'Sesler',col:'var(--sound)',ico:'do'},{id:'misc',tr:'Bekle',col:'var(--misc)',ico:'wait'}];
+const colOf=k=>CATS.find(c=>c.id===C[k].cat).col;
+
+/* ---------- ses (ekranda) ---------- */
+let AC=null;
+const beep=(f,d=.12,t='sine',v=.18,at=0)=>{if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;const s=AC.currentTime+at;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.02)}catch(e){}};
+const JINGLE={hello:[[523,.12],[659,.12],[784,.2]],meow:[[880,.25,'triangle'],[660,.3,'triangle']],laugh:[[700,.08],[600,.08],[700,.08],[600,.08],[700,.08],[600,.12]],tada:[[523,.1],[659,.1],[784,.1],[1047,.35]],do:[[262,.5,'triangle']],re:[[294,.5,'triangle']],mi:[[330,.5,'triangle']]};
+const play=k=>{let t=0;for(const [f,d,w] of JINGLE[k]||[]){beep(f,d,w||'square',.12,t);t+=d}};
+
+/* ---------- halı ve sanal robot ---------- */
+const N=5,CS=100,mat=$('mat');
+const TILE=['#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#bdb2ff','#ffc6ff'];
+let rb={x:0,y:4,d:0,face:'smile',led:null},trail=[];
+const START={x:0,y:4,d:0};
+function drawMat(){
+ let s='<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-opacity=".25"/></filter></defs>';
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++)s+=`<rect data-x="${x}" data-y="${y}" x="${x*CS+3}" y="${y*CS+3}" width="${CS-6}" height="${CS-6}" rx="16" fill="${TILE[(x+y*2)%TILE.length]}"/>`;
+ s+=`<rect x="${START.x*CS+12}" y="${START.y*CS+12}" width="${CS-24}" height="${CS-24}" rx="12" fill="none" stroke="#1fb35a" stroke-width="5" stroke-dasharray="10 8"/>`;
+ s+='<g id="trail"></g>';
+ s+=`<g id="star" transform="translate(${star.x*CS+50} ${star.y*CS+50})"><path d="M0-36l10 22 24 2-18 16 6 24L0 15l-22 13 6-24-18-16 24-2z" fill="#ffcf24" stroke="#e28a00" stroke-width="4" stroke-linejoin="round" filter="url(#sh)"/></g>`;
+ s+=`<g id="bot"><g filter="url(#sh)"><rect x="-38" y="-30" width="12" height="62" rx="5" fill="#2a2340"/><rect x="26" y="-30" width="12" height="62" rx="5" fill="#2a2340"/><rect x="-30" y="-36" width="60" height="70" rx="18" fill="#2b6ef2"/><rect x="-22" y="-24" width="44" height="28" rx="7" fill="#13204a"/><g id="botFace"></g><circle id="botLed" cx="0" cy="20" r="7" fill="#d8d2e4" stroke="#fff" stroke-width="3"/><path d="M-12-36L0-50 12-36z" fill="#ff7a1a"/></g></g>`;
+ s+='<g id="party"></g>';
+ mat.innerHTML=s;
+ placeBot();drawFace();
+}
+function placeBot(px,py,ang){const b=$('bot');if(!b)return;const X=px??rb.x*CS+50,Y=py??rb.y*CS+50,A=ang??rb.d*90;b.setAttribute('transform',`translate(${X} ${Y}) rotate(${A})`)}
+function drawFace(){
+ const rows=FACES[rb.face]||FACES.blank;let f='',scr='';
+ for(let r=0;r<8;r++)for(let c=0;c<16;c++){const on=rows[r][c]==='#';if(on)f+=`<rect x="${-22+3+c*2.4}" y="${-24+4+r*2.5}" width="2" height="2" fill="#7ff0ff"/>`;scr+=`<i class="${on?'on':''}"></i>`}
+ $('botFace').innerHTML=f;$('screen').innerHTML=scr;
+ const L=rb.led,col=L?`rgb(${L.join(',')})`:'#d8d2e4';
+ $('botLed').setAttribute('fill',col);
+ $('lamp').style.background=col;$('lamp').style.boxShadow=L?`0 0 24px ${col}`:'none';
+}
+function drawTrail(){$('trail').innerHTML=trail.map(p=>`<circle cx="${p.x*CS+50}" cy="${p.y*CS+50}" r="9" fill="#2b6ef2" opacity=".35"/>`).join('')}
+const anim=(ms,fn)=>new Promise(res=>{const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/ms);fn(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);if(k<1&&!abort)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
+const DX=[0,1,0,-1],DY=[-1,0,1,0];
+async function simDo(k,ms){
+ const e=C[k].sim;
+ if(e.mv){const nx=rb.x+DX[rb.d]*e.mv,ny=rb.y+DY[rb.d]*e.mv,x0=rb.x*CS+50,y0=rb.y*CS+50;
+  if(nx<0||ny<0||nx>=N||ny>=N){beep(140,.25,'sawtooth',.15);await anim(Math.min(ms,700),p=>{const q=Math.sin(p*Math.PI)*28;placeBot(x0+DX[rb.d]*e.mv*q,y0+DY[rb.d]*e.mv*q)});placeBot();return}
+  await anim(ms*.92,p=>placeBot(x0+(nx-rb.x)*CS*p,y0+(ny-rb.y)*CS*p));rb.x=nx;rb.y=ny;trail.push({x:nx,y:ny});drawTrail();placeBot();beep(520,.06,'triangle',.1);return}
+ if(e.tr){const a0=rb.d*90;await anim(ms*.92,p=>placeBot(undefined,undefined,a0+e.tr*90*p));rb.d=((rb.d+e.tr)%4+4)%4;placeBot();return}
+ if('face' in e){rb.face=e.face;drawFace()}
+ if('led' in e){rb.led=e.led;drawFace()}
+ if(e.snd)play(e.snd);
+ await sleep(ms);
+}
+function party(){const g=$('party');let s='';const cols=['#ff3d6e','#ffcf24','#2fd15a','#3b7bff','#a24bea'];
+ for(let i=0;i<40;i++){const x=Math.random()*500,y=-20-Math.random()*200,r=Math.random()*360;s+=`<rect x="${x}" y="${y}" width="10" height="16" rx="3" fill="${cols[i%5]}" transform="rotate(${r} ${x} ${y})"><animateTransform attributeName="transform" type="translate" additive="sum" from="0 0" to="0 ${720}" dur="${1.4+Math.random()}s" fill="freeze"/></rect>`}
+ g.innerHTML=s;play('tada');setTimeout(()=>{g.innerHTML=''},2600)}
+mat.addEventListener('click',ev=>{const t=ev.target.closest('rect[data-x]');if(!t||running)return;star={x:+t.dataset.x,y:+t.dataset.y};$('star').setAttribute('transform',`translate(${star.x*CS+50} ${star.y*CS+50})`);beep(880,.08);save()});
+
+/* ---------- palet ve program treni ---------- */
+let cat='move',uid=Date.now();
+function drawTabs(){$('tabs').innerHTML=CATS.map(c=>`<button class="tab" role="tab" aria-selected="${c.id===cat}" data-c="${c.id}" style="background:${c.col}" aria-label="${c.tr}">${svg(c.ico)}</button>`).join('')}
+function drawPal(){$('pal').innerHTML=Object.keys(C).filter(k=>C[k].cat===cat).map(k=>`<button class="card" data-k="${k}" style="background:${colOf(k)}" aria-label="${C[k].name}">${svg(k)}</button>`).join('')}
+const MAX=24;
+let newId=-1;
+function drawTrain(){
+ const flag=`<div class="flag" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 6v54" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M18 8h34l-8 11 8 11H18z" fill="#fff"/></svg></div>`;
+ $('train').innerHTML=flag+prog.map((p,i)=>`<button class="pc${p.id===newId?' new':''}" data-i="${i}" style="background:${colOf(p.k)}" aria-label="${C[p.k].name}${p.n>1?' ×'+p.n:''}">${svg(p.k)}${p.n>1?`<span class="n">${'<b></b>'.repeat(p.n)}</span>`:''}</button>`).join('')+(prog.length<MAX?'<div class="slot" aria-hidden="true"></div>':'');
+ $('py').value=toPython();newId=-1;
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cat=b.dataset.c;beep(660,.05);drawTabs();drawPal()});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||running)return;if(prog.length>=MAX){beep(160,.2,'sawtooth');return}
+ const k=b.dataset.k;newId=uid;prog.push({id:uid++,k,n:1});beep(740,.06,'triangle');if(C[k].sim&&C[k].sim.snd)play(C[k].sim.snd);drawTrain();save();
+ const last=$('train').lastElementChild;(last.previousElementSibling||last).scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('undoBtn').onclick=()=>{if(running||!prog.length)return;prog.pop();beep(330,.08);drawTrain();save()};
+let armed=0;$('clearBtn').onclick=()=>{if(running||!prog.length)return;const b=$('clearBtn');
+ if(Date.now()-armed<2500){prog=[];armed=0;b.classList.remove('arm');beep(200,.2,'sawtooth');drawTrain();save();return}
+ armed=Date.now();b.classList.add('arm');beep(440,.08);setTimeout(()=>{b.classList.remove('arm')},2500)};
+
+/* kart menüsü: kaç kez, sola/sağa taşı, sil */
+const menu=$('menu');let selI=-1;
+const dots=n=>`<svg viewBox="0 0 40 40">${Array.from({length:n},(_,i)=>`<circle cx="${20+(i-(n-1)/2)*11}" cy="20" r="5" fill="var(--ink)"/>`).join('')}</svg>`;
+function openMenu(i,el){selI=i;const p=prog[i];
+ menu.innerHTML=[1,2,3].map(n=>`<button data-n="${n}" aria-pressed="${p.n===n}" aria-label="${n} kez">${dots(n)}</button>`).join('')+
+ `<button data-m="-1" aria-label="Sola taşı"><svg viewBox="0 0 40 40"><path d="M25 8L12 20l13 12" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-m="1" aria-label="Sağa taşı"><svg viewBox="0 0 40 40"><path d="M15 8l13 12-13 12" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-del="1" aria-label="Sil"><svg viewBox="0 0 40 40"><path d="M8 11h24M16 11V7h8v4M11 11l2 23h14l2-23" fill="none" stroke="var(--stop)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+ menu.hidden=false;const r=el.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
+ let x=r.left+r.width/2-mw/2;x=Math.max(8,Math.min(innerWidth-mw-8,x));let y=r.top-mh-10;if(y<8)y=r.bottom+10;
+ menu.style.left=x+'px';menu.style.top=y+'px';
+ document.querySelectorAll('.pc').forEach(c=>c.classList.toggle('sel',+c.dataset.i===i))}
+function closeMenu(){menu.hidden=true;selI=-1;document.querySelectorAll('.pc.sel').forEach(c=>c.classList.remove('sel'))}
+$('train').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b||running)return;e.stopPropagation();const i=+b.dataset.i;if(selI===i){closeMenu();return}beep(600,.05);openMenu(i,b)});
+menu.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||selI<0)return;const p=prog[selI];
+ if(b.dataset.n){p.n=+b.dataset.n;beep(500+p.n*120,.07)}
+ else if(b.dataset.m){const j=selI+ +b.dataset.m;if(j<0||j>=prog.length)return;[prog[selI],prog[j]]=[prog[j],prog[selI]];selI=j;beep(620,.05)}
+ else if(b.dataset.del){prog.splice(selI,1);beep(260,.1);closeMenu();drawTrain();save();return}
+ drawTrain();save();const el=$('train').querySelector(`.pc[data-i="${selI}"]`);if(el)openMenu(selI,el)});
+document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#menu'))closeMenu()});
+addEventListener('resize',closeMenu);
+
+/* ---------- mBlock için Python ---------- */
+function toPython(){
+ const L=['# Kodla Codey - mBlock 5 (Python, Yükle modu) için','import codey, rocky, time, event','','def program():'];
+ if(!prog.length)L.push('    pass');
+ for(const p of prog){const c=C[p.k];const line=c.py?c.py():`time.sleep(${(c.ms()/1000).toFixed(1)})`;
+  if(p.n>1){L.push(`    for i in range(${p.n}):`,`        ${line}`)}else L.push(`    ${line}`)}
+ if(prog.length)L.push('    rocky.stop()');
+ L.push('','@event.start','def on_start():','    program()','','@event.button_a_pressed','def on_button_a():','    program()','');
+ return L.join('\n');
+}
+
+/* ---------- kayıt ---------- */
+const logEl=$('log');const logs=[];
+function log(t){const d=new Date(),s=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}  ${t}`;logs.push(s);if(logs.length>400)logs.shift();logEl.textContent=logs.join('\n');logEl.scrollTop=1e9}
+const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' ');
+let toastT=0;function toast(t,ms=5000){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},ms)}
+function chip(state,txt){const c=$('chip');c.className='chip '+state;$('chipTxt').textContent=txt}
+
+/* ---------- Makeblock F3/F4 çerçeveleri (mBlock canlı mod) ----------
+   F3 | (F3+lenL+lenH)&FF | lenL lenH | 28 mod idxL idxH sLenL sLenH <python> | toplam&FF | F4 */
+const ONLINE=Uint8Array.of(0xF3,0xF6,0x03,0x00,0x0D,0x00,0x01,0x0E,0xF4);
+function frame(src,mode,idx){const s=new TextEncoder().encode(src);const body=[0x28,mode,idx&255,(idx>>8)&255,s.length&255,(s.length>>8)&255,...s];
+ const n=body.length,ck=body.reduce((a,b)=>a+b,0)&255;return Uint8Array.of(0xF3,(0xF3+(n&255)+(n>>8))&255,n&255,(n>>8)&255,...body,ck,0xF4)}
+let idxN=1;const pend=new Map();let rx=[],inF=false,fLen=0,txt='',answered=false;
+function feed(u8){for(const b of u8){rx.push(b);
+ if(inF){if(rx.length>=fLen+6){gotFrame(rx);rx=[];inF=false}continue}
+ while(rx.length>4)text(rx.shift());
+ if(rx.length===4&&rx[0]===0xF3&&((0xF3+rx[2]+rx[3])&255)===rx[1]){fLen=rx[2]|(rx[3]<<8);inF=fLen<8192;if(!inF){rx.forEach(text);rx=[]}}}}
+function text(b){if(b===10||b===13){if(txt.trim())log('robot> '+txt.trim());txt=''}else if(b>=32&&b<127)txt+=String.fromCharCode(b)}
+function gotFrame(f){
+ if(!answered){answered=true;chip('ok','Robot hazır');}
+ const type=f[4];
+ if(type===0x28&&f.length>9){const idx=f[6]|(f[7]<<8);let data='';try{data=new TextDecoder().decode(Uint8Array.from(f.slice(8,f.length-2)))}catch(e){}
+  log(`← cevap #${idx} ${data.replace(/[^\x20-\x7e]/g,'').slice(0,120)}`);const p=pend.get(idx);if(p){pend.delete(idx);p()}}
+ else log('← '+hex(f.slice(0,24))+(f.length>24?' …':''));
+}
+function waitIdx(idx,ms){return new Promise(res=>{const t=setTimeout(()=>{if(pend.has(idx)){pend.delete(idx);log(`… #${idx} için cevap gelmedi, devam`)}res()},ms);pend.set(idx,()=>{clearTimeout(t);res()})})}
+
+/* ---------- bağlantı katmanı ---------- */
+let link=null;
+const SVC=0xffe1,NOTI=0xffe2,WRT=0xffe3;
+async function connectBT(){
+ if(!navigator.bluetooth){toast('Bu tarayıcıda Bluetooth yok. Android ya da bilgisayarda Chrome veya Edge kullanın; adres https:// ile açılmalı.',7000);return}
+ if(link)await link.close();
+ chip('wait','Aranıyor…');
+ try{
+  const opt=S.all?{acceptAllDevices:true,optionalServices:[SVC,0xffe4]}:{filters:[{namePrefix:'Makeblock'},{namePrefix:'Codey'},{namePrefix:'codey'},{services:[SVC]}],optionalServices:[SVC,0xffe4]};
+  const dev=await navigator.bluetooth.requestDevice(opt);
+  log('Bluetooth cihazı: '+(dev.name||dev.id));chip('wait','Bağlanıyor…');
+  const srv=await dev.gatt.connect();let w=null,n=null;
+  try{const sv=await srv.getPrimaryService(SVC);w=await sv.getCharacteristic(WRT);n=await sv.getCharacteristic(NOTI)}
+  catch(e){log('FFE1 servisi yok, diğer servisler taranıyor');for(const sv of await srv.getPrimaryServices()){for(const c of await sv.getCharacteristics()){const p=c.properties;if(!w&&(p.write||p.writeWithoutResponse))w=c;if(!n&&(p.notify||p.indicate))n=c}}}
+  if(!w)throw new Error('Yazılabilir özellik bulunamadı');
+  if(n){await n.startNotifications();n.addEventListener('characteristicvaluechanged',ev=>feed(new Uint8Array(ev.target.value.buffer,ev.target.value.byteOffset,ev.target.value.byteLength)))}
+  let q=Promise.resolve();
+  link={kind:'bt',name:dev.name||'Codey',
+   write:u8=>q=q.then(async()=>{for(let i=0;i<u8.length;i+=20){const ch=u8.slice(i,i+20);if(w.properties.writeWithoutResponse&&w.writeValueWithoutResponse)await w.writeValueWithoutResponse(ch);else await w.writeValue(ch)}}).catch(e=>log('yazma hatası: '+e.message)),
+   close:async()=>{try{dev.gatt.disconnect()}catch(e){}}};
+  dev.addEventListener('gattserverdisconnected',()=>{if(link&&link.kind==='bt')gone()});
+  await hello();
+ }catch(e){fail(e)}
+}
+async function connectUSB(){
+ if(!navigator.serial){toast('Bu tarayıcıda USB (Web Serial) yok. Bilgisayarda Chrome veya Edge kullanın. Android tablette Bluetooth düğmesini kullanın.',7000);return}
+ if(link)await link.close();
+ chip('wait','Port seçiliyor…');
+ try{
+  const port=await navigator.serial.requestPort();
+  await port.open({baudRate:115200});
+  const wr=port.writable.getWriter();let rd=null,alive=true;
+  (async()=>{while(alive&&port.readable){rd=port.readable.getReader();try{for(;;){const {value,done}=await rd.read();if(done)break;if(value)feed(value)}}catch(e){if(alive)log('okuma: '+e.message)}finally{try{rd.releaseLock()}catch(e){}}if(alive){alive=false;gone()}}})();
+  let q=Promise.resolve();
+  link={kind:'usb',name:'USB',write:u8=>q=q.then(()=>wr.write(u8)).catch(e=>log('yazma hatası: '+e.message)),
+   close:async()=>{alive=false;try{await rd?.cancel()}catch(e){}try{wr.releaseLock()}catch(e){}try{await port.close()}catch(e){}}};
+  log('USB portu açıldı (115200)');
+  await hello();
+ }catch(e){fail(e)}
+}
+function fail(e){link=null;answered=false;
+ const m=String(e&&e.message||e);log('bağlantı hatası: '+m);
+ if(e&&e.name==='NotFoundError'){chip('','Robot yok');return}
+ if(e&&(e.name==='SecurityError'||/permission|policy|allowed|disallowed/i.test(m))){chip('bad','İzin yok');toast('Bu pencere robot bağlantısına izin vermiyor. Uygulamayı kendi https adresinden açın (Ayarlar › Kurulum özeti).',8000);return}
+ if(/busy|already open|Failed to open/i.test(m))toast('Port meşgul: mBlock açıksa kapatıp yeniden deneyin.',7000);
+ chip('bad','Bağlanamadı')}
+function gone(){link=null;answered=false;chip('bad','Bağlantı koptu');log('bağlantı kapandı');setConnUI()}
+function setConnUI(){$('btBtn').classList.toggle('on',!!link&&link.kind==='bt');$('usbBtn').classList.toggle('on',!!link&&link.kind==='usb')}
+async function exec(src,ms=300,wait=S.resp){
+ if(!link)return;const idx=idxN++;if(idxN>0xfff0)idxN=1;
+ log('→ #'+idx+' '+src);
+ const p=wait?waitIdx(idx,ms+3500):null;
+ await link.write(frame(src,wait?1:0,idx));
+ await Promise.all([p,sleep(ms)]);
+}
+async function hello(){
+ answered=false;setConnUI();chip('wait','Robot uyanıyor…');
+ await link.write(ONLINE);log('→ canlı mod: '+hex(ONLINE));
+ await sleep(700);
+ await exec('import codey, rocky, time',200,true);
+ if(!answered){chip('wait','Bağlı, cevap yok');log('Robot henüz cevap vermedi. Kartlar yine de gönderilecek; Ayarlar › Bağlantı testi ile deneyin.')}
+ await exec(`codey.display.show_image("${faceHex(FACES.smile)}", 0, 0)`,200);
+ await exec('codey.speaker.play_melody("hello")',200,false);
+ if(answered)chip('ok',link.kind==='bt'?'Bluetooth hazır':'USB hazır');
+}
+
+/* ---------- çalıştırma ---------- */
+let running=false,abort=false;
+async function run(){
+ if(running||!prog.length){if(!prog.length){beep(200,.15,'sawtooth');$('train').animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:300})}return}
+ closeMenu();running=true;abort=false;$('goBtn').disabled=true;
+ rb={x:START.x,y:START.y,d:START.d,face:'smile',led:null};trail=[{x:START.x,y:START.y}];drawTrail();placeBot();drawFace();
+ const steps=[];prog.forEach((p,i)=>{for(let r=0;r<p.n;r++)steps.push(i)});
+ for(const i of steps){if(abort)break;
+  document.querySelectorAll('.pc').forEach(c=>c.classList.toggle('now',+c.dataset.i===i));
+  const k=prog[i].k,c=C[k],ms=c.ms();
+  await Promise.all([simDo(k,ms),link&&c.py?exec(c.py(),ms):null]);
+ }
+ document.querySelectorAll('.pc.now').forEach(c=>c.classList.remove('now'));
+ if(link)await exec('rocky.stop()',50,false);
+ if(!abort&&rb.x===star.x&&rb.y===star.y)party();
+ running=false;$('goBtn').disabled=false;
+}
+$('goBtn').onclick=run;
+$('stopBtn').onclick=async()=>{abort=true;beep(300,.12);if(link){await exec('rocky.stop()',0,false);await exec('codey.speaker.stop_sounds()',0,false)}};
+$('btBtn').onclick=connectBT;$('usbBtn').onclick=connectUSB;
+
+/* ---------- öğretmen paneli (basılı tut) ---------- */
+let hold=0,raf=0;const ring=$('gearRing'),gear=$('gear');
+const holdEnd=()=>{cancelAnimationFrame(raf);hold=0;ring.style.setProperty('--p','0%')};
+gear.addEventListener('pointerdown',e=>{e.preventDefault();hold=performance.now();const f=t=>{if(!hold)return;const p=Math.min(1,(t-hold)/1200);ring.style.setProperty('--p',p*100+'%');if(p>=1){holdEnd();openSheet()}else raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,holdEnd));
+gear.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet()}});
+gear.addEventListener('contextmenu',e=>e.preventDefault());
+const sheet=$('sheet');
+function openSheet(){fillSettings();$('py').value=toPython();sheet.hidden=false;$('shClose').focus()}
+$('shClose').onclick=()=>{sheet.hidden=true};
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){sheet.hidden=true;closeMenu()}});
+const RNG=[['sSpeed','speed','oSpeed',v=>v],['sStep','step','oStep',v=>v.toFixed(1)+' sn'],['sTurnSpeed','turnSpeed','oTurnSpeed',v=>v],['sTurnTime','turnTime','oTurnTime',v=>v.toFixed(2)+' sn']];
+function fillSettings(){for(const [i,k,o,f] of RNG){$(i).value=S[k];$(o).textContent=f(S[k])}$('sTurnMode').value=S.turnMode;$('sFlip').checked=S.flip;$('sSnd').checked=S.snd;$('sAll').checked=S.all;$('sResp').checked=S.resp}
+for(const [i,k,o,f] of RNG)$(i).addEventListener('input',e=>{S[k]=+e.target.value;$(o).textContent=f(S[k]);save();$('py').value=toPython()});
+$('sTurnMode').onchange=e=>{S.turnMode=e.target.value;save();$('py').value=toPython()};
+[['sFlip','flip'],['sSnd','snd'],['sAll','all'],['sResp','resp']].forEach(([i,k])=>$(i).onchange=e=>{S[k]=e.target.checked;save();$('py').value=toPython()});
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok,2500)}catch(e){toast('Kopyalanamadı; metni seçip elle kopyalayın.',3500)}};
+$('pyCopy').onclick=()=>copy($('py').value,'Python kodu kopyalandı');
+$('logCopy').onclick=()=>copy(logs.join('\n'),'Kayıt kopyalandı');
+$('logClr').onclick=()=>{logs.length=0;logEl.textContent=''};
+$('cmdBtn').onclick=async()=>{const v=$('cmd').value.trim();if(!v)return;if(!link){toast('Önce robota bağlanın.',2500);return}await exec(v,300,true)};
+$('testBtn').onclick=async()=>{if(!link){toast('Önce robota bağlanın.',2500);return}
+ log('— bağlantı testi —');answered=false;await link.write(ONLINE);await sleep(500);
+ await exec('codey.led.show(0, 0, 255)',400,true);await exec('codey.speaker.play_melody("hi")',400,false);
+ await exec(`codey.display.show_image("${faceHex(FACES.heart)}", 0, 0)`,400,true);
+ toast(answered?'Robot cevap verdi: bağlantı çalışıyor.':'Komutlar gönderildi ama cevap gelmedi. Robot mavi ışık yaktıysa sorun yok; yakmadıysa kaydı kopyalayıp inceleyin.',7000)};
+
+/* ---------- başlangıç ---------- */
+drawMat();drawTabs();drawPal();drawTrain();setConnUI();
+log('Kodla Codey hazır. Bluetooth: '+(navigator.bluetooth?'var':'yok')+', USB: '+(navigator.serial?'var':'yok'));
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
